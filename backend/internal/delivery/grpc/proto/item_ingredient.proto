@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package itemingredient;
+
+option go_package = "tablelink-fstest/backend/internal/delivery/grpc/proto";
+
+// ItemIngredientService manages the tm_item_ingredient relation table.
+// PDF requirement: relationships between tables are managed via gRPC.
+// Delete is a hard delete (no deleted_at column on this table).
+service ItemIngredientService {
+  rpc SetIngredients(SetIngredientsRequest) returns (SetIngredientsResponse);
+  rpc ListByItem(ListByItemRequest) returns (ListByItemResponse);
+  rpc DeleteByItem(DeleteByItemRequest) returns (DeleteByItemResponse);
+}
+
+// SetIngredients replaces the full ingredient list for an item
+// (delete existing rows for the item, insert the new set) — this is what
+// the Item Create/Update handlers call.
+message SetIngredientsRequest {
+  string uuid_item = 1;
+  repeated string uuid_ingredients = 2;
+}
+
+message SetIngredientsResponse {
+  bool success = 1;
+}
+
+message ListByItemRequest {
+  string uuid_item = 1;
+}
+
+message ListByItemResponse {
+  repeated string uuid_ingredients = 1;
+}
+
+message DeleteByItemRequest {
+  string uuid_item = 1;
+}
+
+message DeleteByItemResponse {
+  bool success = 1;
+}
